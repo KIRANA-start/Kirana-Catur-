@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catur Refleksi BK</title>
+<meta name="description" content="Gim catur dengan pertanyaan refleksi Bimbingan dan Konseling pada setiap kotak.">
+<style>
+:root{--bg:#faf6ef;--ink:#2b2a33;--mut:#6b6877;--card:#fff;--line:#e4dccd;--acc:#1f7a74;--gold:#c98a1b;--ok:#2e8b57;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1b22;--ink:#f1ede4;--mut:#a9a5b3;--card:#26252e;--line:#3a3944;--acc:#4fc3b9;--gold:#e8b64c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:80px;resize:vertical}
+button{font:inherit;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.chips{display:flex;gap:4px;flex-wrap:wrap;font-size:.75rem;margin-bottom:8px}
+.chips span{padding:1px 7px;border-radius:10px;background:var(--line)}.chips span.ok{background:var(--ok);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-bottom:10px}
+.grid button{padding:6px 0;font-size:.75rem;border-radius:6px}
+.grid button.f{background:#d6efe0;color:#1b4d32;border-color:#9fd3b3}
+.grid button.s{outline:3px solid var(--gold)}
+.warn{color:var(--bad);font-size:.85rem}
+.game{--bs:min(calc(100vw - 16px),calc(100vh - 100px),760px);--bs:min(calc(100vw - 16px),calc(100dvh - 100px),760px);display:flex;flex-direction:column;align-items:center}
+.turn{width:var(--bs);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;margin-bottom:8px}
+.turn h2{margin:0}
+.side{width:var(--bs);margin-top:10px;display:grid;gap:10px}
+.side .card{margin-bottom:0}
+.playing main>h1,.playing main>p.sub{display:none}
+.playing main{padding:8px}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:var(--bs);height:var(--bs);flex:none;border:3px solid #5b4430;border-radius:6px;overflow:hidden;user-select:none;box-sizing:border-box}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:calc(var(--bs) / 8 * .78);cursor:pointer;line-height:1}
+.sq.l{background:#f0d9b5}.sq.d{background:#a97c50}
+.sq.sel{background:#f6e05e!important}
+.sq.hint::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(31,122,116,.55);position:absolute}
+.sq.hint.cap::after{width:88%;height:88%;background:none;border:4px solid rgba(192,57,43,.7)}
+.sq small{position:absolute;left:2px;bottom:0;font-size:9px;opacity:.6;color:#222}
+.sq .dot{position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;border:1px solid #222}
+.dot.w{background:#fff}.dot.b{background:#1c2b4a}.dot.w.b{background:linear-gradient(90deg,#fff 50%,#1c2b4a 50%)}
+.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000}.pb{color:#111}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal>div{background:var(--card);border-radius:16px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.q{font-size:1.15rem;margin:10px 0;padding:12px;border-left:4px solid var(--gold);background:var(--bg);border-radius:6px}
+.tok{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--line);font-size:.85rem}
+pre{white-space:pre-wrap;font:inherit;background:var(--bg);padding:10px;border-radius:8px;border:1px solid var(--line)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>♞ Catur Refleksi BK</h1>
+<p class="sub">Setiap langkah adalah kesempatan untuk mengenal diri. Tidak ada jawaban benar atau salah, dan kamu boleh memakai token jika belum siap bercerita.</p>
+
+<!-- ================= FASE 1 ================= -->
+<section id="setup">
+ <div class="card">
+  <h2>Fase 1 · Setup</h2>
+  <div class="row">
+   <div><label for="topic">Topik BK sesi ini</label>
+    <select id="topic"><option>Umum</option><option>Regulasi Emosi</option><option>Karier</option><option>Relasi Sosial</option><option>Lainnya</option></select></div>
+   <div id="cwrap" class="hide"><label for="custom">Topik lainnya</label><input id="custom" placeholder="mis. Kecanduan gawai"></div>
+   <div><label for="format">Format permainan</label>
+    <select id="format"><option>1-on-1 Siswa vs Guru BK</option><option>Siswa vs Claude (fasilitator)</option><option>Antar-Siswa</option></select></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <div><label for="nw">Nama pemain Putih</label><input id="nw" placeholder="Putih"></div>
+   <div><label for="nb">Nama pemain Hitam</label><input id="nb" placeholder="Hitam"></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Status & checklist</h2>
+  <div id="stW"></div><div id="stB"></div>
+  <p id="msg" class="warn"></p>
+ </div>
+
+ <div class="card">
+  <h2>Isi 128 pertanyaan</h2>
+  <div class="tabs"><button id="tabW" class="on">Bidak Putih</button><button id="tabB">Bidak Hitam</button></div>
+  <div id="grid" class="grid"></div>
+  <label id="edKey" for="edTxt">Klik kotak di atas untuk mengisi / mengedit</label>
+  <textarea id="edTxt" placeholder="Tulis pertanyaan untuk kotak ini…" disabled></textarea>
+  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+  <label for="paste">Tempel banyak pertanyaan sekaligus (untuk tab yang aktif). Format <b>a1: pertanyaan</b> per baris; baris tanpa kode mengisi kotak kosong berurutan a1, a2 … a8, b1 …</label>
+  <textarea id="paste"></textarea>
+  <div class="row" style="margin-top:8px">
+   <button id="bImp">Impor tempelan</button>
+   <button id="bDraft">Buat draf otomatis (isi yang kosong)</button>
+   <button id="bClr">Kosongkan tab ini</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <button id="bExp">Unduh 128 pertanyaan (JSON)</button>
+   <button id="bImpJ">Muat file JSON</button>
+   <input type="file" id="file" accept=".json" class="hide">
+  </div>
+  <p class="sub" style="margin-top:8px">Untuk "Lainnya", draf memakai tema umum; silakan edit sesuai kebutuhan. Data tersimpan otomatis di peramban ini.</p>
+ </div>
+ <button id="start" class="p" disabled style="width:100%;padding:14px">Mulai Permainan (Fase 2)</button>
+</section>
+
+<!-- ================= FASE 2 ================= -->
+<section id="play" class="hide">
+ <div class="game">
+  <div class="card turn"><h2 id="turn"></h2><div id="chk" class="sub" style="margin:0"></div></div>
+  <div id="board" class="board"></div>
+  <div class="side">
+   <div class="card"><h2>Token Lewat/Ganti</h2><div id="toks"></div></div>
+   <div class="card"><h2>Kotak terjawab</h2><div id="vis" class="sub" style="margin:0"></div>
+    <p class="sub" style="margin:6px 0 0;font-size:.8rem">Titik di kotak: putih = terjawab Putih, biru tua = terjawab Hitam.</p></div>
+   <div class="row"><button id="bSum">Ringkasan debriefing</button><button id="bBack">Kembali ke setup</button></div>
+  </div>
+ </div>
+</section>
+<div id="modal" class="modal hide"><div id="mbody"></div></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const FILES='abcdefgh',KEYS=[];
+for(let c=0;c<8;c++)for(let k=1;k<=8;k++)KEYS.push(FILES[c]+k);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- DATA & DRAF ---------- */
+const TH={
+ 'Regulasi Emosi':['Mengenali emosi','Mengelola marah','Menghadapi cemas','Menenangkan diri','Mengungkapkan perasaan','Menghadapi kecewa','Mengelola stres ujian','Bangkit dari sedih'],
+ 'Karier':['Minat dan bakat','Nilai hidup','Cita-cita','Kekuatan diri','Pilihan jurusan','Keterampilan masa depan','Tekanan ekspektasi','Rencana langkah awal'],
+ 'Relasi Sosial':['Persahabatan','Komunikasi','Empati','Batasan pribadi','Konflik dengan teman','Tekanan teman sebaya','Kerja sama','Meminta bantuan'],
+ 'Umum':['Mengenal diri','Kekuatan diri','Kebiasaan belajar','Manajemen waktu','Keluarga','Kepercayaan diri','Harapan','Rasa syukur']};
+const SW=['Ceritakan satu hal ringan tentang {t} yang kamu alami minggu ini.','Apa kebiasaan kecilmu terkait {t} yang paling kamu banggakan?','Kapan terakhir kali {t} terasa mudah bagimu? Apa yang membantu?','Siapa yang paling membantumu dalam hal {t}, dan bagaimana caranya?','Apa tantangan terbesarmu terkait {t} saat ini?','Jika temanmu menghadapi masalah {t}, saran apa yang akan kamu berikan?','Apa satu pola dalam dirimu terkait {t} yang ingin kamu ubah?','Apa satu langkah nyata terkait {t} yang berani kamu coba minggu depan?'];
+const SB=['Kata apa yang menggambarkan perasaanmu tentang {t} hari ini?','Apa hal sederhana yang membuatmu nyaman saat membahas {t}?','Ceritakan pengalaman singkat ketika kamu berhasil menghadapi {t}.','Apa yang biasanya kamu lakukan ketika {t} terasa berat?','Apa yang sering orang lain salah pahami tentang kamu dalam hal {t}?','Apa yang kamu butuhkan dari orang di sekitarmu terkait {t}?','Apa yang kamu pelajari dari kesulitan terkait {t}?','Pesan apa yang ingin kamu sampaikan pada dirimu sendiri tentang {t}?'];
+
+let S={topic:'Umum',custom:'',format:'1-on-1 Siswa vs Guru BK',names:{w:'',b:''},q:{w:{},b:{}}};
+try{const x=JSON.parse(localStorage.getItem('crbk')||'null');if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem('crbk',JSON.stringify(S))}catch(e){}};
+const nm=c=>S.names[c]||(c==='w'?'Putih':'Hitam');
+const txt=(c,k)=>(S.q[c][k]||'').trim();
+function cnt(c){const f=KEYS.filter(k=>txt(c,k));return{n:f.length,u:new Set(f.map(k=>txt(c,k).toLowerCase())).size}}
+const ready=()=>['w','b'].every(c=>{const x=cnt(c);return x.n===64&&x.u===64});
+
+/* ---------- SETUP UI ---------- */
+let cur='w',selK=null;
+function upStatus(){
+ let bad=[];
+ ['w','b'].forEach(c=>{
+  const x=cnt(c);
+  const chips=FILES.split('').map(f=>{const n=[1,2,3,4,5,6,7,8].filter(r=>txt(c,f+r)).length;return`<span class="${n===8?'ok':''}">${f}: ${n}/8</span>`}).join('');
+  $(c==='w'?'#stW':'#stB').innerHTML=`<b>${x.n}/64 Putih</b>`.replace('Putih',c==='w'?'Putih':'Hitam')+`<div class="bar"><i style="width:${x.n/64*100}%"></i></div><div class="chips">${chips}</div>`;
+  if(x.n!==x.u)bad.push(`Ada pertanyaan ganda pada bidak ${c==='w'?'Putih':'Hitam'} (${x.n-x.u} duplikat).`);
+ });
+ $('#msg').textContent=bad.join(' ');
+ $('#start').disabled=!ready();
+ $('#start').textContent=ready()?'Mulai Permainan (Fase 2)':'Lengkapi 128 pertanyaan untuk memulai';
+ upGrid();
+}
+function upGrid(){
+ const g=$('#grid');g.innerHTML='';
+ for(let r=8;r>=1;r--)for(let c=0;c<8;c++){const k=FILES[c]+r,b=document.createElement('button');
+  b.textContent=k;b.className=(txt(cur,k)?'f ':'')+(selK===k?'s':'');b.onclick=()=>{selK=k;$('#edKey').textContent=`Pertanyaan ${cur==='w'?'Putih':'Hitam'} untuk kotak ${k}`;$('#edTxt').disabled=false;$('#edTxt').value=S.q[cur][k]||'';$('#edTxt').focus();upGrid()};g.appendChild(b)}
+}
+function init(){
+ $('#topic').value=S.topic;$('#custom').value=S.custom;$('#format').value=S.format;$('#nw').value=S.names.w;$('#nb').value=S.names.b;
+ $('#cwrap').classList.toggle('hide',S.topic!=='Lainnya');upStatus();
+}
+$('#topic').onchange=e=>{S.topic=e.target.value;$('#cwrap').classList.toggle('hide',S.topic!=='Lainnya');save()};
+$('#custom').oninput=e=>{S.custom=e.target.value;save()};
+$('#format').onchange=e=>{S.format=e.target.value;save()};
+$('#nw').oninput=e=>{S.names.w=e.target.value.trim();save()};
+$('#nb').oninput=e=>{S.names.b=e.target.value.trim();save()};
+function tab(c){cur=c;selK=null;$('#tabW').classList.toggle('on',c==='w');$('#tabB').classList.toggle('on',c==='b');$('#edTxt').value='';$('#edTxt').disabled=true;$('#edKey').textContent='Klik kotak di atas untuk mengisi / mengedit';upGrid()}
+$('#tabW').onclick=()=>tab('w');$('#tabB').onclick=()=>tab('b');
+$('#edTxt').oninput=e=>{if(selK){S.q[cur][selK]=e.target.value;save();upStatus()}};
+$('#bImp').onclick=()=>{let n=0,next=0;$('#paste').value.split('\n').forEach(l=>{l=l.trim();if(!l)return;const m=l.match(/^([a-h][1-8])\s*[:|.\-–)]\s*(.+)$/i);
+ if(m){S.q[cur][m[1].toLowerCase()]=m[2].trim();n++}else{while(next<64&&txt(cur,KEYS[next]))next++;if(next<64){S.q[cur][KEYS[next]]=l.replace(/^\d+[.)]\s*/,'');n++}}});
+ save();upStatus();$('#paste').value='';alert(n+' pertanyaan diimpor.')};
+$('#bDraft').onclick=()=>{const th=TH[S.topic]||TH['Umum'],st=cur==='w'?SW:SB;let n=0;
+ KEYS.forEach(k=>{if(txt(cur,k))return;S.q[cur][k]=st[+k[1]-1].replace('{t}',th[FILES.indexOf(k[0])].toLowerCase());n++});
+ save();upStatus();alert(n+' kotak diisi draf. Silakan periksa dan edit lewat klik kotak.')};
+$('#bClr').onclick=()=>{if(confirm('Kosongkan semua pertanyaan tab ini?')){S.q[cur]={};save();tab(cur);upStatus()}};
+$('#bExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({topic:S.topic,q:S.q},null,1)],{type:'application/json'}));a.download='catur-refleksi-bk.json';a.click()};
+$('#bImpJ').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(j.q&&j.q.w&&j.q.b){S.q=j.q;if(j.topic)S.topic=j.topic;save();init()}else alert('Format JSON tidak sesuai.')}catch(x){alert('File tidak valid.')}})};
+
+/* ---------- ENGINE ---------- */
+const N=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],K=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const clone=b=>b.map(r=>r.slice());
+const col=p=>p===p.toUpperCase()?'w':'b';
+const own=(p,t)=>!!p&&col(p)===t;
+const inb=(x,y)=>x>=0&&x<8&&y>=0&&y<8;
+function attacked(b,r,c,by){
+ const pc=ch=>by==='w'?ch.toUpperCase():ch,at=(x,y)=>inb(x,y)?b[x][y]:'';
+ const pr=by==='w'?r+1:r-1;
+ for(const dc of[-1,1])if(at(pr,c+dc)===pc('p'))return true;
+ for(const[d,e]of N)if(at(r+d,c+e)===pc('n'))return true;
+ for(const[d,e]of K)if(at(r+d,c+e)===pc('k'))return true;
+ for(const[d,e]of K){let x=r+d,y=c+e;while(inb(x,y)){const p=b[x][y];if(p){const l=p.toLowerCase();if(own(p,by)&&((d&&e)?(l==='b'||l==='q'):(l==='r'||l==='q')))return true;break}x+=d;y+=e}}
+ return false}
+function pseudo(st,r,c){
+ const b=st.b,p=b[r][c],t=col(p),l=p.toLowerCase(),o=[],add=(x,y,f)=>o.push({fr:r,fc:c,tr:x,tc:y,f});
+ if(l==='p'){const d=t==='w'?-1:1,s0=t==='w'?6:1,pr=t==='w'?0:7;
+  if(inb(r+d,c)&&!b[r+d][c]){add(r+d,c,r+d===pr?'p':'');if(r===s0&&!b[r+2*d][c])add(r+2*d,c,'d')}
+  for(const dc of[-1,1]){const x=r+d,y=c+dc;if(!inb(x,y))continue;if(b[x][y]&&!own(b[x][y],t))add(x,y,x===pr?'p':'');else if(!b[x][y]&&st.ep&&st.ep[0]===x&&st.ep[1]===y)add(x,y,'e')}}
+ else if(l==='n'||l==='k'){
+  for(const[d,e]of(l==='n'?N:K)){const x=r+d,y=c+e;if(inb(x,y)&&!own(b[x][y],t))add(x,y,'')}
+  if(l==='k'){const row=t==='w'?7:0,opp=t==='w'?'b':'w';
+   if(r===row&&c===4&&!attacked(b,row,4,opp)){
+    if(st.cr[t+'K']&&b[row][7]&&!b[row][5]&&!b[row][6]&&!attacked(b,row,5,opp)&&!attacked(b,row,6,opp))add(row,6,'K');
+    if(st.cr[t+'Q']&&b[row][0]&&!b[row][3]&&!b[row][2]&&!b[row][1]&&!attacked(b,row,3,opp)&&!attacked(b,row,2,opp))add(row,2,'Q')}}}
+ else for(const[d,e]of K){if(l==='b'&&!(d&&e))continue;if(l==='r'&&d&&e)continue;let x=r+d,y=c+e;
+  while(inb(x,y)){if(!b[x][y])add(x,y,'');else{if(!own(b[x][y],t))add(x,y,'');break}x+=d;y+=e}}
+ return o}
+function apply(st,m){
+ const b=clone(st.b),p=b[m.fr][m.fc],t=col(p);b[m.fr][m.fc]='';
+ if(m.f==='e')b[m.fr][m.tc]='';
+ b[m.tr][m.tc]=m.f==='p'?(t==='w'?'Q':'q'):p;
+ if(m.f==='K'){b[m.tr][5]=b[m.tr][7];b[m.tr][7]=''}
+ if(m.f==='Q'){b[m.tr][3]=b[m.tr][0];b[m.tr][0]=''}
+ const cr=Object.assign({},st.cr);
+ if(p==='K')cr.wK=cr.wQ=false;if(p==='k')cr.bK=cr.bQ=false;
+ [[7,0,'wQ'],[7,7,'wK'],[0,0,'bQ'],[0,7,'bK']].forEach(([r,c,k])=>{if((m.fr===r&&m.fc===c)||(m.tr===r&&m.tc===c))cr[k]=false});
+ return{b,t:t==='w'?'b':'w',cr,ep:m.f==='d'?[(m.fr+m.tr)/2,m.fc]:null}}
+function kingPos(b,t){const k=t==='w'?'K':'k';for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(b[r][c]===k)return[r,c]}
+function inCheck(st,t){const k=kingPos(st.b,t);return attacked(st.b,k[0],k[1],t==='w'?'b':'w')}
+function legal(st,r,c){const t=st.t;return pseudo(st,r,c).filter(m=>!inCheck(apply(st,m),t))}
+function anyLegal(st){for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(own(st.b[r][c],st.t)&&legal(st,r,c).length)return true;return false}
+
+/* ---------- GAME ---------- */
+const GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟\uFE0E'};
+let G=null;
+function newGame(){
+ const b=['rnbqkbnr','pppppppp','','','','','PPPPPPPP','RNBQKBNR'].map(s=>s?s.split(''):Array(8).fill(''));
+ G={st:{b,t:'w',cr:{wK:1,wQ:1,bK:1,bQ:1},ep:null},sel:null,mv:[],tok:{w:2,b:2},vis:{w:{},b:{}},log:[],lock:false,over:''};
+}
+function render(){
+ const bd=$('#board');bd.innerHTML='';
+ const lm=G.sel?legal(G.st,G.sel[0],G.sel[1]):[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const d=document.createElement('div'),p=G.st.b[r][c],k=FILES[c]+(8-r);
+  d.className='sq '+((r+c)%2?'d':'l');
+  if(G.sel&&G.sel[0]===r&&G.sel[1]===c)d.classList.add('sel');
+  const m=lm.find(m=>m.tr===r&&m.tc===c);if(m){d.classList.add('hint');if(p||m.f==='e')d.classList.add('cap')}
+  if(p){const s=document.createElement('span');s.className=col(p)==='w'?'pw':'pb';s.textContent=GL[p.toUpperCase()];d.appendChild(s)}
+  if(c===0||r===7){const s=document.createElement('small');s.textContent=(c===0?(8-r):'')+(r===7?FILES[c]:'');d.appendChild(s)}
+  const vw=G.vis.w[k],vb=G.vis.b[k];if(vw||vb){const s=document.createElement('i');s.className='dot '+(vw?'w ':'')+(vb?'b':'');d.appendChild(s)}
+  d.onclick=()=>click(r,c);bd.appendChild(d)}
+ const t=G.st.t,chk=!G.over&&inCheck(G.st,t);
+ $('#turn').textContent=G.over||`Giliran: ${nm(t)} (${t==='w'?'Putih':'Hitam'})`;
+ $('#chk').textContent=chk?'Skak! Lindungi rajamu.':`Langkah ke-${G.mv.length+1}`;
+ $('#toks').innerHTML=['w','b'].map(c=>`${nm(c)}: <span class="tok">${G.tok[c]} / 2 tersisa</span>`).join('<br>');
+ $('#vis').textContent=`${nm('w')}: ${Object.keys(G.vis.w).length}/64 · ${nm('b')}: ${Object.keys(G.vis.b).length}/64`;
+}
+function click(r,c){
+ if(G.lock||G.over)return;
+ const p=G.st.b[r][c];
+ if(G.sel){const m=legal(G.st,G.sel[0],G.sel[1]).find(m=>m.tr===r&&m.tc===c);if(m)return move(m)}
+ G.sel=own(p,G.st.t)?[r,c]:null;render()}
+function move(m){
+ const mover=G.st.t,p=G.st.b[m.fr][m.fc],cap=G.st.b[m.tr][m.tc]||m.f==='e';
+ const sq=FILES[m.tc]+(8-m.tr);
+ G.mv.push(`${p.toUpperCase()==='P'?'':p.toUpperCase()}${FILES[m.fc]+(8-m.fr)}${cap?'x':'-'}${sq}`);
+ G.st=apply(G.st,m);G.sel=null;G.lock=true;render();
+ setTimeout(()=>landing(mover,sq),150)}
+function endCheck(){
+ if(!anyLegal(G.st)){const t=G.st.t;G.over=inCheck(G.st,t)?`Skakmat! ${nm(t==='w'?'b':'w')} menang. Terima kasih sudah bermain.`:'Remis (stalemate). Permainan selesai.';}
+}
+function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.remove('hide')}
+function close(){$('#modal').classList.add('hide')}
+function done(){close();G.lock=false;endCheck();render();if(G.over)summary()}
+function landing(c,sq){
+ const q=txt(c,sq);
+ if(G.vis[c][sq]){modal(`<h2>${esc(nm(c))} mendarat di ${sq}</h2><p>Kotak ini sudah pernah dibahas. Mau dilewati atau dibahas lebih dalam?</p>
+  <div class="row"><button id="mSkip">Lewati</button><button class="p" id="mAgain">Bahas lanjutan</button></div>`);
+  $('#mSkip').onclick=()=>{G.log.push({n:G.mv.length,c,sq,q,st:'dilewati (sudah terjawab)',note:''});done()};
+  $('#mAgain').onclick=()=>ask(c,sq,q,true)}
+ else ask(c,sq,q,false)}
+function ask(c,sq,q,again){
+ const tk=G.tok[c];
+ modal(`<h2>${esc(nm(c))} mendarat di ${sq}${again?' · bahas lanjutan':''}</h2>
+  <div class="q">${esc(q)}</div>
+  <label for="mNote">Poin refleksi penting (opsional, untuk ringkasan)</label><textarea id="mNote"></textarea>
+  <div class="row" style="margin-top:10px"><button class="p" id="mOk">Selesai refleksi</button></div>
+  <div class="row" style="margin-top:8px"><button id="mPass" ${tk?'':'disabled'}>Token Lewat</button><button id="mSw" ${tk?'':'disabled'}>Token Ganti</button></div>
+  <p class="sub" style="margin:8px 0 0">Sisa token ${esc(nm(c))}: ${tk}/2. Kamu boleh tidak menjawab bila belum siap.</p>`);
+ $('#mOk').onclick=()=>{if(!again||!G.vis[c][sq])G.vis[c][sq]=true;G.log.push({n:G.mv.length,c,sq,q,st:again?'bahas lanjutan':'dijawab',note:$('#mNote').value.trim()});done()};
+ $('#mPass').onclick=()=>{G.tok[c]--;G.log.push({n:G.mv.length,c,sq,q,st:'dilewati (token)',note:''});done()};
+ $('#mSw').onclick=()=>{G.tok[c]--;const pool=KEYS.filter(k=>!G.vis[c][k]&&k!==sq&&txt(c,k)!==q);const k2=(pool.length?pool:KEYS.filter(k=>k!==sq))[Math.floor(Math.random()*(pool.length||63))];
+  G.log.push({n:G.mv.length,c,sq,q,st:'diganti (token)',note:''});ask2(c,sq,k2)}}
+function ask2(c,sq,k2){ // pertanyaan pengganti dari kotak lain; tetap dicatat pada kotak pendaratan
+ const q=txt(c,k2),tk=G.tok[c];
+ modal(`<h2>${esc(nm(c))} · pertanyaan pengganti</h2><div class="q">${esc(q)}</div>
+  <label for="mNote">Poin refleksi (opsional)</label><textarea id="mNote"></textarea>
+  <div class="row" style="margin-top:10px"><button class="p" id="mOk">Selesai refleksi</button></div>
+  <div class="row" style="margin-top:8px"><button id="mPass" ${tk?'':'disabled'}>Token Lewat</button><button id="mSw" ${tk?'':'disabled'}>Token Ganti</button></div>
+  <p class="sub" style="margin:8px 0 0">Sisa token ${esc(nm(c))}: ${tk}/2.</p>`);
+ $('#mOk').onclick=()=>{G.vis[c][sq]=true;G.log.push({n:G.mv.length,c,sq,q,st:'dijawab (pertanyaan pengganti)',note:$('#mNote').value.trim()});done()};
+ $('#mPass').onclick=()=>{G.tok[c]--;G.log.push({n:G.mv.length,c,sq,q,st:'dilewati (token)',note:''});done()};
+ $('#mSw').onclick=()=>{G.tok[c]--;const pool=KEYS.filter(k=>!G.vis[c][k]&&k!==sq&&k!==k2);ask2(c,sq,pool[Math.floor(Math.random()*pool.length)]||k2)}}
+
+function summaryText(){
+ const L=[`RINGKASAN DEBRIEFING · CATUR REFLEKSI BK`,`Topik: ${S.topic==='Lainnya'?(S.custom||'Lainnya'):S.topic} | Format: ${S.format}`,
+  `Pemain: ${nm('w')} (Putih) vs ${nm('b')} (Hitam) | Langkah: ${G.mv.length}${G.over?' | Hasil: '+G.over:''}`,''];
+ ['w','b'].forEach(c=>{const e=G.log.filter(x=>x.c===c),a=e.filter(x=>x.st.startsWith('dijawab')||x.st==='bahas lanjutan').length;
+  L.push(`${nm(c)}: ${Object.keys(G.vis[c]).length}/64 kotak terjawab, ${a} refleksi, token terpakai ${2-G.tok[c]}/2`)});
+ L.push('','CATATAN REFLEKSI');
+ if(!G.log.length)L.push('(belum ada refleksi)');
+ G.log.forEach(x=>{L.push(`- Langkah ${x.n} · ${nm(x.c)} · ${x.sq} · ${x.st}`,`  Q: ${x.q}`);if(x.note)L.push(`  Poin: ${x.note}`)});
+ L.push('','PERTANYAAN PENUTUP UNTUK GURU BK/FASILITATOR','1. Perasaan apa yang paling sering muncul selama bermain?','2. Pertanyaan mana yang paling berkesan, dan mengapa?','3. Satu hal tentang dirimu yang baru kamu sadari hari ini?','4. Langkah kecil apa yang ingin kamu lakukan setelah ini, dan siapa yang bisa mendukungmu?','','Terima kasih sudah berani berbagi. Setiap cerita kalian berharga.');
+ return L.join('\n')}
+function summary(){
+ modal(`<h2>Ringkasan debriefing BK</h2><pre id="sTxt">${esc(summaryText())}</pre>
+  <div class="row"><button id="sCp">Salin</button><button id="sDl">Unduh .txt</button><button class="p" id="sX">Tutup</button></div>`);
+ $('#sCp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(summaryText()).then(()=>alert('Tersalin.'))};
+ $('#sDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([summaryText()],{type:'text/plain'}));a.download='debriefing-catur-refleksi.txt';a.click()};
+ $('#sX').onclick=close}
+$('#start').onclick=()=>{if(!ready())return;newGame();$('#setup').classList.add('hide');$('#play').classList.remove('hide');document.body.classList.add('playing');render();window.scrollTo(0,0)};
+$('#bSum').onclick=summary;
+$('#bBack').onclick=()=>{if(confirm('Kembali ke setup? Permainan yang berjalan akan dihentikan.')){$('#play').classList.add('hide');$('#setup').classList.remove('hide');document.body.classList.remove('playing');init()}};
+init();
+</script>
+</body>
+</html>
